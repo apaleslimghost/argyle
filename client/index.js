@@ -149,7 +149,6 @@ function App () {
 								}
 							}
 
-							console.log(message.reactions)
 							return [...messages]
 						})
 
