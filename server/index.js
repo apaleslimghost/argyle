@@ -193,6 +193,7 @@ app.post('/webhook', bodyParser.json(), async (req, res) => {
 						channel: req.body.event.channel,
 						text: quotes[Math.floor(Math.random() * quotes.length)],
 						as_user: true,
+						thread_ts: req.body.event.thread_ts
 					})
 					res.status(200).send()
 					break
