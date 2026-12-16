@@ -124,7 +124,7 @@ app.post('/webhook', bodyParser.json(), async (req, res) => {
 
 			switch(req.body.event.type) {
 				case `message`: {
-					if(req.body.event.blocks || req.body.event.files) {
+					if (req.body.event.blocks || req.body.event.files || req.body.event.attachments) {
 						req.body.event.blocks ??= []
 						const event = { ...req.body.event }
 
@@ -136,6 +136,15 @@ app.post('/webhook', bodyParser.json(), async (req, res) => {
 						if(req.body.event.parent_user_id) {
 							promises.push(
 								slack.users.info({ user: req.body.event.parent_user_id }).then(({user}) => event.parent = user)
+							)
+						}
+
+						if (req.body.event.attachments) {
+							promises.push(
+								...req.body.event.attachments.map(
+									attachment => slack.users.info({ user: attachment.author_id })
+										.then(({ user }) => attachment.user = user)
+								)
 							)
 						}
 

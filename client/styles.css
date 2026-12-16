@@ -68,8 +68,6 @@ a.external-link, a.external-link:hover, a.external-link:active {
 	overflow: hidden;
 	word-break: break-word;
 	opacity: 0;
-
-
 	animation: message-fade .3s ease-out .1s forwards;
 }
 
@@ -91,7 +89,7 @@ a.external-link, a.external-link:hover, a.external-link:active {
 }
 
 @media (orientation: landscape) {
-	.message {
+	:not(.attachments)>.message {
 		width: 16em;
 		transform: translateY(-100%);
 	}
@@ -102,7 +100,8 @@ a.external-link, a.external-link:hover, a.external-link:active {
 }
 
 .image,
-.reaction {
+.reaction,
+.attachments>.message {
 	border-radius: 0.25em;
 	border: 1px solid #333;
 	max-width: max(360px, 100%);
@@ -110,7 +109,8 @@ a.external-link, a.external-link:hover, a.external-link:active {
 }
 
 .images,
-.reactions {
+.reactions,
+.attachments {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.25em;
@@ -123,4 +123,7 @@ a.external-link, a.external-link:hover, a.external-link:active {
 .reaction .count {
 	font-size: 0.75em;
 	margin-left: 0.5em;
+}
+.attachments>.message {
+	padding: 0.5em;
 }

@@ -78,27 +78,38 @@ const Image = ({ thumb_360, thumb_360_h: height, thumb_360_w: width, title }) =>
 		<img src=${`/image?url=${encodeURIComponent(thumb_360)}`} alt=${title} class="image" width=${newWidth} height=${newHeight} />`
 }
 
+const Attachments = ({ attachments }) => html`
+	<div class="attachments">
+		${attachments.map(attachment => html`<${Message} ...${attachment} />`)}
+	</div>
+`
+
 const Images = ({ files }) => html`
 	<div class="images">
 		${files.map(file => html`<${Image} ...${file} />`)}
 	</div>
 `
 
-const Message = ({ user, parent, text, blocks, files, reactions }) => {
+const Reactions = ({ reactions }) => html`
+	<div class="reactions">
+		${Object.values(reactions).map(
+	({ emoji, count }) => html`<span class="reaction">
+				<${elements.emoji} ...${emoji} />
+				<span class="count">${count}</span>
+			</span>`
+)}
+	</div>
+`
+
+const Message = ({ user, parent, text, blocks, files, attachments, reactions }) => {
 	return html`
 		<span className="message">
 			<${User} user=${user} />${' '}
 			${parent ? html`➥<${User} user=${parent} mention />` : null}${' '}
 			<${Blocks} blocks=${blocks} />
+			${attachments && html`<${Attachments} attachments=${attachments} />`}
 			${files && html`<${Images} files=${files} />`}
-			${reactions && html`<div class="reactions">
-				${Object.values(reactions).map(
-					({ emoji, count }) => html`<span class="reaction">
-						<${elements.emoji} ...${emoji} />
-						<span class="count">${count}</span>
-					</span>`
-				)}
-			</div>`}
+			${reactions && html`<${Reactions} reactions=${reactions} />`}
 		</span>
 	`
 }
