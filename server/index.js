@@ -21,6 +21,8 @@ const quotes = [
 	`Hey, Mac! How’s it goin’ up there?`,
 	`You know the number. Use it!`,
 	`I’m kickin’ it in the garage`,
+	`We got everything in this mug, man. Look at this: CD, CB, TV, telephone, full bar, VHS`,
+	`If your friend’s hot to trot, I know a few mama bears we can hook up with`
 ]
 
 app.use(express.static('client'))
