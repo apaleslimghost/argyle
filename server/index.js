@@ -10,6 +10,19 @@ const sse = new SSE([])
 const slack = new WebClient(process.env.SLACK_BOT_TOKEN)
 const app = express()
 
+const quotes = [
+	`If this is their idea of Christmas, I _gotta_ be here for New Years'`,
+	`I'm your limo driver. Nice bear`,
+	`Sorry, man. I used to drive a cab, and, uh, people would expect a little chitchat.`,
+	`This _is_ Christmas music!`,
+	`So your lady sees you, you run into each other’s arms, the music comes up, and you live happily ever after, right?`,
+	`Just remember that when you sign for the tip`,
+	`I tell you what. I’m gonna pull in the parking garage, and I’ll wait. You score, you give me a call on the car phone`,
+	`Hey, Mac! How’s it goin’ up there?`,
+	`You know the number. Use it!`,
+	`I’m kickin’ it in the garage`,
+]
+
 app.use(express.static('client'))
 app.use('/common', express.static('common'))
 
@@ -170,6 +183,16 @@ app.post('/webhook', bodyParser.json(), async (req, res) => {
 				case 'reaction_removed': {
 					const event = { ...req.body.event }
 					sse.send(event)
+					break
+				}
+
+				case 'app_mention': {
+					await slack.chat.postMessage({
+						channel: req.body.event.channel,
+						text: quotes[Math.floor(Math.random() * quotes.length)],
+						as_user: true,
+					})
+					res.status(200).send()
 					break
 				}
 
