@@ -6,7 +6,7 @@
   "scripts": {
     "start": "run-p start:*",
     "start:server": "nodemon -r dotenv/config -w server server/index.js",
-    "start:tunnel": "lt --port 3030 --subdomain argyle"
+	"start:tunnel": "ssh -N -R 3030:localhost:3030 root@admin.ghost.computer"
   },
   "repository": {
     "type": "git",
@@ -24,6 +24,7 @@
     "body-parser": "^2.0.0-beta.1",
     "express": "^5.0.0-beta.1",
     "express-sse": "^0.5.3",
+	"node-emoji": "^2.2.0",
     "preact": "^10.11.3"
   },
   "devDependencies": {

@@ -4,6 +4,7 @@ const bodyParser = require('body-parser')
 const util = require('util')
 const { WebClient } = require('@slack/web-api')
 const { Readable } = require('stream')
+const emoji = require('node-emoji')
 
 const sse = new SSE([])
 const slack = new WebClient(process.env.SLACK_BOT_TOKEN)
@@ -89,6 +90,20 @@ async function decorateBlocks(blocks) {
 	await Promise.all(blocks.map(decorateBlock))
 }
 
+async function decorateReaction(reaction) {
+	const name = reaction.reaction.split('::')[0]
+	const unicode = emoji.get(name)
+	reaction.emoji = unicode ? {
+		name,
+		unicode: unicode.codePointAt(0).toString(16)
+	} : {
+		name,
+		url: await getEmoji(name)
+	}
+}
+
+const processedEvents = new Set()
+
 app.post('/webhook', bodyParser.json(), async (req, res) => {
 	console.log({
 		event: 'INCOMING_WEBHOOK',
@@ -102,6 +117,11 @@ app.post('/webhook', bodyParser.json(), async (req, res) => {
 		}
 
 		case `event_callback`: {
+			if (processedEvents.has(req.body.event_id)) {
+				res.status(201).send()
+				return
+			}
+
 			switch(req.body.event.type) {
 				case `message`: {
 					if(req.body.event.blocks || req.body.event.files) {
@@ -128,17 +148,41 @@ app.post('/webhook', bodyParser.json(), async (req, res) => {
 					break
 				}
 
+				case 'reaction_added': {
+					const event = { ...req.body.event }
+					await decorateReaction(event)
+
+					console.log('WHAT', event)
+					sse.send(event)
+
+					break
+				}
+
+				case 'reaction_removed': {
+					const event = { ...req.body.event }
+					sse.send(event)
+					break
+				}
+
 				default: {
-					console.log(req.body)
+					console.log({
+						event: 'UNKNOWN_EVENT',
+						data: req.body.event
+					})
 					res.status(401).send()
 				}
 			}
+
+			processedEvents.add(req.body.event_id)
 
 			break
 		}
 
 		default: {
-			console.log(req.body)
+			console.log({
+				event: 'UNKNOWN_WEBHOOK',
+				data: req.body
+			})
 			res.status(201).send()
 		}
 	}

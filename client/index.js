@@ -84,13 +84,21 @@ const Images = ({ files }) => html`
 	</div>
 `
 
-const Message = ({ user, parent, text, blocks, files }) => {
+const Message = ({ user, parent, text, blocks, files, reactions }) => {
 	return html`
 		<span className="message">
 			<${User} user=${user} />${' '}
 			${parent ? html`➥<${User} user=${parent} mention />` : null}${' '}
 			<${Blocks} blocks=${blocks} />
 			${files && html`<${Images} files=${files} />`}
+			${reactions && html`<div class="reactions">
+				${Object.values(reactions).map(
+					({ emoji, count }) => html`<span class="reaction">
+						<${elements.emoji} ...${emoji} />
+						<span class="count">${count}</span>
+					</span>`
+				)}
+			</div>`}
 		</span>
 	`
 }
@@ -104,7 +112,7 @@ const MessageList = ({ messages }) => html`
 `
 
 function App () {
-	const [ messages, setMessages ] = useState(localStorage.argyle ? JSON.parse([localStorage.argyle]) : [])
+	const [messages, setMessages] = useState(localStorage.argyle ? JSON.parse(localStorage.argyle) : [])
 	const [ error, resetError ] = useErrorBoundary()
 
 	if(error) {
@@ -113,13 +121,64 @@ function App () {
 	}
 
 	useEffect(() => {
-		function listen(event) {
+		localStorage.argyle = JSON.stringify(messages)
+	}, [messages])
+
+	useEffect(() => {
+		function listen(serverEvent) {
 			try {
-				setMessages(messages => {
-					const newMessages = [...messages, JSON.parse(event.data)].slice(-20)
-					localStorage.argyle = JSON.stringify(newMessages)
-					return newMessages
-				})
+				const event = JSON.parse(serverEvent.data)
+
+				switch (event.type) {
+					case 'message': {
+						setMessages(messages => [...messages, event].slice(-20))
+						break;
+					}
+
+					case 'reaction_added': {
+						setMessages(messages => {
+							const message = messages.find(m => m.ts === event.item.ts)
+							if (!message) return messages
+
+							message.reactions = {
+								...(message.reactions ?? {}),
+								[event.reaction]: {
+									...(message.reactions?.[event.reaction] ?? {}),
+									emoji: event.emoji,
+									count: (message.reactions?.[event.reaction]?.count ?? 0) + 1
+								}
+							}
+
+							console.log(message.reactions)
+							return [...messages]
+						})
+
+						break
+					}
+
+					case 'reaction_removed': {
+						setMessages(messages => {
+							const message = messages.find(m => m.ts === event.item.ts)
+							if (!message) return messages
+
+							message.reactions = {
+								...(message.reactions ?? {}),
+								[event.reaction]: {
+									...(message.reactions?.[event.reaction] ?? {}),
+									count: (message.reactions?.[event.reaction]?.count ?? 0) - 1
+								}
+							}
+
+							if (!message.reactions[event.reaction].count) {
+								delete message.reactions[event.reaction]
+							}
+
+							return [...messages]
+						})
+
+						break
+					}
+				}
 			} catch {}
 		}
 
